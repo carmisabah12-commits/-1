@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>חידון פסח מותאם אישית</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #fffaf0;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .passover-theme {
+            border-top: 8px solid #b45309;
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:active {
+            transform: scale(0.98);
+        }
+        .illustration-container {
+            width: 100%;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 2px solid #fde68a;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        svg {
+            max-height: 110px;
+            max-width: 110px;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+        .review-item {
+            border-bottom: 2px solid #f3f4f6;
+            padding: 1.5rem 0;
+        }
+        .review-item:last-child {
+            border-bottom: none;
+        }
+        .review-option {
+            padding: 0.5rem 1rem;
+            margin: 0.25rem 0;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .correct-ans { background-color: #dcfce7; border-color: #86efac; color: #166534; font-weight: 600; }
+        .wrong-choice { background-color: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden p-8 fade-in passover-theme">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl font-bold text-amber-800 mb-2">חידון פסח וחכמת המקורות</h1>
+                <p class="text-gray-600 italic">חידון המותאם בדיוק עבורך</p>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label for="user-name" class="block text-sm font-medium text-gray-700 mb-1">שם הנבחן:</label>
+                    <input type="text" id="user-name" placeholder="הכנס את שמך כאן" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition-all text-lg text-center">
+                </div>
+
+                <div>
+                    <label for="grade-select" class="block text-sm font-medium text-gray-700 mb-1">בחר כיתה/שלב:</label>
+                    <select id="grade-select" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition-all">
+                        <option value="" disabled selected>בחר מהרשימה...</option>
+                        <option value="4.5">גן (טרום חובה) (גיל 4-5)</option>
+                        <option value="5.5">גן חובה (גיל 5-6)</option>
+                        <option value="6.5">כיתה א' (גיל 6-7)</option>
+                        <option value="7.5">כיתה ב' (גיל 7-8)</option>
+                        <option value="8.5">כיתה ג' (גיל 8-9)</option>
+                        <option value="9.5">כיתה ד' (גיל 9-10)</option>
+                        <option value="10.5">כיתה ה' (גיל 10-11)</option>
+                        <option value="11.5">כיתה ו' (גיל 11-12)</option>
+                        <option value="12.5">כיתה ז' (גיל 12-13)</option>
+                        <option value="13.5">כיתה ח' (גיל 13-14)</option>
+                        <option value="14.5">כיתה ט' (גיל 14-15)</option>
+                        <option value="15.5">כיתה י' (גיל 15-16)</option>
+                        <option value="16.5">כיתה י"א (גיל 16-17)</option>
+                        <option value="17.5">כיתה י"ב (גיל 17-18)</option>
+                        <option value="custom">גיל... (18+)</option>
+                    </select>
+                </div>
+
+                <div id="custom-age-container" class="hidden fade-in">
+                    <label for="custom-age-input" class="block text-sm font-medium text-gray-700">הזן גיל:</label>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-gray-500 font-bold">גיל</span>
+                        <input type="number" id="custom-age-input" min="1" max="120" placeholder="לדוגמה: 18" class="flex-1 p-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-btn" class="w-full mt-8 bg-amber-600 text-white font-bold py-3 rounded-lg hover:bg-amber-700 transition-colors shadow-lg">
+                בואו נתחיל! 🍷
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-col">
+                    <span id="question-counter" class="text-sm font-semibold text-gray-500">שאלה 1</span>
+                    <span id="user-name-display" class="text-xs text-amber-700 font-bold bg-amber-50 px-2 py-1 rounded"></span>
+                </div>
+                <div class="flex gap-2 items-center">
+                    <button id="speak-btn" class="bg-amber-100 hover:bg-amber-200 p-2 rounded-full transition-colors" title="הקרא שאלה">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                    </button>
+                    <span id="user-display" class="bg-amber-50 text-amber-800 text-xs font-medium px-2 py-1 rounded border border-amber-200"></span>
+                </div>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+                <div id="progress-fill" class="bg-amber-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed text-center italic border-b border-amber-100 pb-4">טוען שאלה...</h2>
+            
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Answers go here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-amber-100 rounded-full mb-4">
+                    <span id="result-emoji" class="text-4xl">🏆</span>
+                </div>
+            </div>
+            <h2 id="congrats-title" class="text-2xl font-bold text-gray-800 mb-2"></h2>
+            <p id="final-score" class="text-lg text-gray-600 mb-6"></p>
+            
+            <div class="flex flex-col gap-3">
+                <button id="review-btn" class="bg-amber-100 text-amber-800 font-bold py-3 px-10 rounded-lg hover:bg-amber-200 transition-colors border border-amber-300">
+                    צפייה בפירוט התשובות 🔍
+                </button>
+                <button onclick="location.reload()" class="bg-amber-600 text-white font-bold py-3 px-10 rounded-lg hover:bg-amber-700 transition-colors">
+                    חזור להתחלה
+                </button>
+            </div>
+        </div>
+
+        <!-- Review Screen -->
+        <div id="review-screen" class="hidden">
+            <h2 class="text-2xl font-bold text-amber-800 mb-4 text-center underline decoration-amber-300 decoration-4 underline-offset-8">סיכום החידון שלך</h2>
+            <div id="review-list" class="max-h-[500px] overflow-y-auto mb-6 bg-gray-50 rounded-xl p-5 border border-gray-200 shadow-inner">
+                <!-- Review items go here -->
+            </div>
+            <button id="close-review-btn" class="w-full bg-amber-600 text-white font-bold py-3 rounded-lg hover:bg-amber-700 transition-colors shadow-lg">
+                הבנתי, סגור פירוט
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const SVGS = {
+            matsa: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="4" fill="#EED6A5" stroke="#8B4513" stroke-width="3"/><rect x="15" y="15" width="70" height="70" rx="2" fill="none" stroke="#D4A373" stroke-width="1" stroke-dasharray="2,4"/><circle cx="25" cy="25" r="3" fill="#8B4513"/><circle cx="50" cy="25" r="3" fill="#8B4513"/><circle cx="75" cy="25" r="3" fill="#8B4513"/><circle cx="25" cy="50" r="3" fill="#8B4513"/><circle cx="50" cy="50" r="3" fill="#8B4513"/><circle cx="75" cy="50" r="3" fill="#8B4513"/><circle cx="25" cy="75" r="3" fill="#8B4513"/><circle cx="50" cy="75" r="3" fill="#8B4513"/><circle cx="75" cy="75" r="3" fill="#8B4513"/></svg>`,
+            cake: `<svg viewBox="0 0 100 100"><path d="M15 80 L85 80 L80 50 L20 50 Z" fill="#FDE68A" stroke="#B45309" stroke-width="2"/><path d="M20 50 Q50 35 80 50 Q85 35 50 20 Q15 35 20 50" fill="#F59E0B" stroke="#B45309" stroke-width="2"/><circle cx="50" cy="25" r="6" fill="#EF4444" stroke="#991B1B"/><path d="M30 60 H70" stroke="#B45309" stroke-width="2" stroke-linecap="round"/></svg>`,
+            moshe: `<svg viewBox="0 0 100 100"><path d="M30 90 Q50 60 70 90" fill="#78350F" stroke="#451A03" stroke-width="2"/><circle cx="50" cy="45" r="28" fill="#FFD8A8" stroke="#451A03" stroke-width="2"/><path d="M30 40 Q50 15 70 40" fill="#78350F" stroke="#451A03" stroke-width="2"/><rect x="42" y="65" width="16" height="25" fill="#78350F"/><circle cx="42" cy="45" r="3" fill="black"/><circle cx="58" cy="45" r="3" fill="black"/><path d="M45 55 Q50 60 55 55" stroke="black" fill="none" stroke-width="2"/></svg>`,
+            pharaoh: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="28" fill="#FFD8A8" stroke="#000" stroke-width="2"/><path d="M20 40 L80 40 L70 15 L30 15 Z" fill="#FACC15" stroke="#1E3A8A" stroke-width="3"/><path d="M20 40 L15 70 M80 40 L85 70" stroke="#1E3A8A" stroke-width="6"/><circle cx="50" cy="15" r="6" fill="#1E3A8A"/></svg>`,
+            ten: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FEF3C7" stroke="#B45309" stroke-width="4"/><text x="50" y="68" font-size="55" text-anchor="middle" font-weight="900" fill="#B45309" font-family="Arial">10</text></svg>`,
+            five: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#F3F4F6" stroke="#4B5563" stroke-width="4"/><text x="50" y="68" font-size="55" text-anchor="middle" font-weight="900" fill="#1F2937" font-family="Arial">5</text></svg>`,
+            kids: `<svg viewBox="0 0 100 100"><circle cx="30" cy="40" r="18" fill="#FFD8A8" stroke="#000" stroke-width="1.5"/><circle cx="70" cy="40" r="18" fill="#FFD8A8" stroke="#000" stroke-width="1.5"/><path d="M15 90 Q30 65 45 90" fill="#3B82F6" stroke="#1E3A8A"/><path d="M55 90 Q70 65 85 90" fill="#EC4899" stroke="#9D174D"/><path d="M25 40 H35 M65 40 H75" stroke="black" stroke-width="2"/></svg>`,
+            cat: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="35" fill="#9CA3AF" stroke="#374151" stroke-width="2"/><path d="M25 35 L40 50 L15 50 Z" fill="#9CA3AF" stroke="#374151"/><path d="M75 35 L60 50 L85 50 Z" fill="#9CA3AF" stroke="#374151"/><circle cx="40" cy="50" r="4" fill="black"/><circle cx="60" cy="50" r="4" fill="black"/><path d="M45 65 Q50 70 55 65" stroke="black" fill="none"/></svg>`,
+            juice: `<svg viewBox="0 0 100 100"><path d="M35 90 L65 90 L75 35 L25 35 Z" fill="#991B1B" stroke="#450A0A" stroke-width="3"/><path d="M25 35 Q50 25 75 35" fill="#FCA5A5" stroke="#450A0A" stroke-width="2"/><rect x="45" y="10" width="10" height="25" fill="#450A0A"/></svg>`,
+            coco: `<svg viewBox="0 0 100 100"><rect x="25" y="45" width="50" height="45" rx="8" fill="#78350F" stroke="#451A03" stroke-width="3"/><path d="M75 55 Q95 55 95 67 Q95 80 75 80" fill="none" stroke="#78350F" stroke-width="6"/><path d="M35 45 V35 Q50 25 65 35 V45" fill="white" stroke="#78350F" stroke-width="2"/></svg>`,
+            frog: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="65" rx="40" ry="30" fill="#22C55E" stroke="#14532D" stroke-width="3"/><circle cx="30" cy="35" r="12" fill="#22C55E" stroke="#14532D" stroke-width="2"/><circle cx="70" cy="35" r="12" fill="#22C55E" stroke="#14532D" stroke-width="2"/><circle cx="30" cy="35" r="5" fill="black"/><circle cx="70" cy="35" r="5" fill="black"/><path d="M35 70 Q50 80 65 70" stroke="white" stroke-width="3" fill="none"/></svg>`,
+            lion: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><circle cx="50" cy="52" r="30" fill="#FEF3C7" stroke="#78350F"/><circle cx="40" cy="45" r="4" fill="black"/><circle cx="60" cy="45" r="4" fill="black"/><path d="M40 65 Q50 75 60 65" stroke="#78350F" stroke-width="2" fill="none"/></svg>`,
+            baby: `<svg viewBox="0 0 100 100"><path d="M15 75 Q50 95 85 75 L75 40 L25 40 Z" fill="#D97706" stroke="#78350F" stroke-width="3"/><circle cx="50" cy="45" r="25" fill="#FFD8A8" stroke="#78350F" stroke-width="2"/><circle cx="42" cy="45" r="3" fill="black"/><circle cx="58" cy="45" r="3" fill="black"/><path d="M47 55 H53" stroke="black" stroke-width="2"/></svg>`,
+            toys: `<svg viewBox="0 0 100 100"><rect x="20" y="50" width="35" height="35" fill="#EF4444" stroke="#991B1B" stroke-width="2"/><circle cx="70" cy="65" r="20" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2"/><path d="M37 50 L37 40 H55" stroke="#1E3A8A" stroke-width="4" fill="none"/></svg>`,
+            sea: `<svg viewBox="0 0 100 100"><path d="M0 50 Q25 20 50 50 T100 50" stroke="#3B82F6" stroke-width="8" fill="none"/><path d="M0 70 Q25 40 50 70 T100 70" stroke="#60A5FA" stroke-width="8" fill="none"/><path d="M50 10 V90" stroke="#FBBF24" stroke-width="4" stroke-dasharray="8,8"/></svg>`,
+            deadsea: `<svg viewBox="0 0 100 100"><rect x="10" y="60" width="80" height="25" fill="#BFDBFE" stroke="#1E40AF" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="white" stroke="#1E40AF"/><text x="50" y="80" font-size="12" text-anchor="middle" fill="#1E40AF">SALT</text></svg>`,
+            egg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="30" ry="40" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="2"/></svg>`,
+            bone: `<svg viewBox="0 0 100 100"><path d="M20 50 L80 50" stroke="#D1D5DB" stroke-width="12"/><circle cx="20" cy="44" r="8" fill="#D1D5DB"/><circle cx="20" cy="56" r="8" fill="#D1D5DB"/><circle cx="80" cy="44" r="8" fill="#D1D5DB"/><circle cx="80" cy="56" r="8" fill="#D1D5DB"/></svg>`,
+            broom: `<svg viewBox="0 0 100 100"><line x1="20" y1="20" x2="60" y2="60" stroke="#78350F" stroke-width="5"/><path d="M55 55 L85 85" stroke="#FBBF24" stroke-width="15" stroke-linecap="round"/></svg>`,
+            sun: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#FACC15"/><line x1="50" y1="10" x2="50" y2="25" stroke="#FACC15" stroke-width="4"/><line x1="50" y1="75" x2="50" y2="90" stroke="#FACC15" stroke-width="4"/><line x1="10" y1="50" x2="25" y2="50" stroke="#FACC15" stroke-width="4"/><line x1="75" y1="50" x2="90" y2="50" stroke="#FACC15" stroke-width="4"/></svg>`
+        };
+
+        const questionsDB = {
+            easy: [
+                { q: "כמה מכות היו במצרים?", a: ["עשר מכות", "חמש מכות"], img: [SVGS.ten, SVGS.five], correct: 0 },
+                { q: "מי הוציא את בני ישראל ממצרים?", a: ["משה רבנו", "פרעה המלך"], img: [SVGS.moshe, SVGS.pharaoh], correct: 0 },
+                { q: "מה אוכלים במקום לחם בפסח?", a: ["מצה", "עוגה"], img: [SVGS.matsa, SVGS.cake], correct: 0 },
+                { q: "מי מחפש את האפיקומן?", a: ["הילדים", "החתול"], img: [SVGS.kids, SVGS.cat], correct: 0 },
+                { q: "מה שותים 4 פעמים בליל הסדר?", a: ["מיץ ענבים", "שוקו"], img: [SVGS.juice, SVGS.coco], correct: 0 },
+                { q: "איזו חיה קפצה בכל מצרים במכה השנייה?", a: ["צפרדע", "אריה"], img: [SVGS.frog, SVGS.lion], correct: 0 },
+                { q: "מה מצאה בת פרעה בתוך התיבה בנהר?", a: ["תינוק", "צעצועים"], img: [SVGS.baby, SVGS.toys], correct: 0 },
+                { q: "איך נקרא הים שנפתח לשניים?", a: ["ים סוף", "ים המלח"], img: [SVGS.sea, SVGS.deadsea], correct: 0 },
+                { q: "מה שמים על קערת הסדר במקום זרוע?", a: ["עצם (זרוע)", "ביצה"], img: [SVGS.bone, SVGS.egg], correct: 0 },
+                { q: "מה עושים עם מטאטא ונוצה בלילה לפני פסח?", a: ["בודקים חמץ", "מנקים את השמש"], img: [SVGS.broom, SVGS.sun], correct: 0 }
+            ],
+            medium: [
+                { q: "איזו שבת נקראת השבת שלפני חג הפסח?", a: ["שבת שירה", "שבת הגדול", "שבת שובה", "שבת חזון"], correct: 1 },
+                { q: "מהי המכה הרביעית מעשר המכות?", a: ["דבר", "ערוב", "שחין", "ברד"], correct: 1 },
+                { q: "באיזה תאריך עברי חל ליל הסדר?", a: ["א' בניסן", "י\"ד בניסן", "ט\"ו בניסן", "ט\"ו בשבט"], correct: 2 },
+                { q: "מהם שלושת הסימנים שרבן גמליאל אומר שחייב להזכיר?", a: ["דם צפרדע וכינים", "פסח מצה ומרור", "חכם רשע ותם", "קדש ורחץ וכרפס"], correct: 1 },
+                { q: "כמה כוסות יין שותים בהסדר?", a: ["שלוש", "ארבע", "חמש", "שש"], correct: 1 },
+                { q: "מהו סדר הפעולות הראשון בהגדה?", a: ["כרפס", "יחץ", "קדש", "מגיד"], correct: 2 },
+                { q: "מי כתב את ההגדה של פסח במקור?", a: ["משה רבנו", "אנשי כנסת הגדולה", "דוד המלך", "רבי עקיבא"], correct: 1 },
+                { q: "מה פירוש המילה 'פסח' על שם מה שקרה במצרים?", a: ["על שם שפסח (דילג) ה' על בתי בני ישראל", "על שם הדיבור (פה-סח)", "על שם הקורבן", "כל התשובות נכונות"], correct: 3 },
+                { q: "מתי חל 'זמן ביעור חמץ' בערב פסח?", a: ["חצות הלילה", "סוף שעה חמישית", "סוף שעה רביעית", "צאת הכוכבים"], correct: 1 },
+                { q: "כמה פעמים טובלים בליל הסדר?", a: ["פעם אחת", "פעמיים", "שלוש פעמים", "ארבע פעמים"], correct: 1 },
+                { q: "מה מברכים על אכילת המרור?", a: ["בורא פרי האדמה", "על אכילת מרור", "שהכל נהיה בדברו", "המוציא"], correct: 1 }
+            ],
+            hard: [
+                { q: "מהו המקור בתורה למצוות 'והגדת לבנך'?", a: ["ספר בראשית", "ספר שמות", "ספר ויקרא", "ספר דברים"], correct: 1 },
+                { q: "מה פירוש המושג 'חמץ נוקשה'?", a: ["חמץ שקשה לאכול אותו", "חמץ שאינו ראוי למאכל כלב", "תערובת שאין בה חמץ גמור אך אסורה", "חמץ שנאפה זמן רב"], correct: 2 },
+                { q: "אילו שלושה דברים נאמרים ב'כל חמירא'?", a: ["ביטול, שריפה ובדיקה", "ליבון, הגעלה וטבילה", "חמץ, שאור ותערובת", "ביטול, הפקר ודימוי לעפר"], correct: 3 },
+                { q: "מהי ברכת 'אשר גאלנו' הנאמרת בסוף המגיד?", a: ["ברכה על המצה", "ברכה על גאולת אבותינו וגאולתנו", "ברכה על נטילת ידיים", "ברכה על מרור"], correct: 1 },
+                { q: "כמה זמן נמשכה גלות מצרים לפי פשוטו של מקרא?", a: ["40 שנה", "210 שנה", "400 שנה", "430 שנה"], correct: 3 },
+                { q: "לפי השולחן ערוך, מה הדין אם מצא חמץ בביתו ביום טוב?", a: ["שורף אותו מיד", "מבטל אותו בלבו ומכסהו בכלי", "מוציא אותו לרשות הרבים", "אוכל אותו"], correct: 1 },
+                { q: "מהו שיעור 'כזית' לעניין אכילת מצה (לפי הדעות המחמירות)?", a: ["כ-15 גרם", "כ-27 גרם", "כ-50 גרם", "כ-100 גרם"], correct: 1 },
+                { q: "מדוע מברכים 'על ביעור חמץ' בבדיקה ולא בשריפה?", a: ["כי הבדיקה היא תחילת הביעור", "כי השריפה היא רק מנהג", "כי הביטול הוא העיקר", "כי אין מברכים על דבר שסופו להישרף"], correct: 0 },
+                { q: "באיזה מקרה 'חמץ שעבר עליו הפסח' מותר בהנאה?", a: ["אם היה של גוי", "אם היה חמץ נוקשה", "אם נמכר כהלכה", "כל התשובות נכונות"], correct: 3 },
+                { q: "מה הדין אם שכח לומר 'יעלה ויבוא' בברכת המזון בסעודת ליל הסדר?", a: ["חוזר לראש ברכת המזון", "ממשיך כרגיל", "אומר ברכה מיוחדת ב'ברוך שנתן'", "חוזר לקידוש"], correct: 0 },
+                { q: "כמה תיבות (מילים) יש בפסוק 'ויאמר ה' אל משה עוד נגע אחד'?", a: ["10", "15", "11", "13"], correct: 0 }
+            ]
+        };
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = "";
+        let selectedAgeLabel = "";
+        let totalQuestionsLimit = 0;
+        let activeQuestions = [];
+        let isChildMode = false;
+        let userResponses = []; 
+        let currentOptions = []; // משמר את סדר האופציות לשאלה הנוכחית
+
+        const userNameInput = document.getElementById('user-name');
+        const gradeSelect = document.getElementById('grade-select');
+        const customAgeContainer = document.getElementById('custom-age-container');
+        const customAgeInput = document.getElementById('custom-age-input');
+        const startBtn = document.getElementById('start-btn');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const reviewScreen = document.getElementById('review-screen');
+        const reviewBtn = document.getElementById('review-btn');
+        const closeReviewBtn = document.getElementById('close-review-btn');
+        const speakBtn = document.getElementById('speak-btn');
+
+        gradeSelect.addEventListener('change', () => {
+            if (gradeSelect.value === 'custom') {
+                customAgeContainer.classList.remove('hidden');
+            } else {
+                customAgeContainer.classList.add('hidden');
+            }
+        });
+
+        startBtn.onclick = () => {
+            userName = userNameInput.value.trim() || "אורח/ת";
+            let ageValue = 0;
+            if (!gradeSelect.value) {
+                alert("אנא בחר שלב לימודים");
+                return;
+            }
+            if (gradeSelect.value === 'custom') {
+                ageValue = parseFloat(customAgeInput.value) || 18;
+                selectedAgeLabel = "גיל " + ageValue;
+            } else {
+                ageValue = parseFloat(gradeSelect.value);
+                selectedAgeLabel = gradeSelect.options[gradeSelect.selectedIndex].text;
+            }
+
+            totalQuestionsLimit = Math.min(Math.max(Math.ceil(ageValue * 1.5), 5), 15);
+
+            let level = "medium";
+            if (ageValue <= 7) {
+                level = "easy";
+                isChildMode = true;
+            } else if (ageValue <= 10) {
+                level = "medium";
+                isChildMode = true; 
+            } else if (ageValue >= 15) {
+                level = "hard";
+                isChildMode = false;
+            } else {
+                level = "medium";
+                isChildMode = false;
+            }
+
+            let primaryBank = [...questionsDB[level]].sort(() => 0.5 - Math.random());
+            let extendedBank = [...primaryBank];
+            if (extendedBank.length < totalQuestionsLimit) {
+                let fallbackLevel = level === "hard" ? "medium" : (level === "easy" ? "medium" : "hard");
+                let fallbackBank = [...questionsDB[fallbackLevel]].sort(() => 0.5 - Math.random());
+                extendedBank = extendedBank.concat(fallbackBank);
+            }
+            
+            activeQuestions = extendedBank.slice(0, totalQuestionsLimit);
+            userResponses = []; 
+
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            document.getElementById('user-name-display').textContent = `נבחן/ת: ${userName}`;
+            document.getElementById('user-display').textContent = selectedAgeLabel;
+            
+            loadQuestion();
+        };
+
+        function loadQuestion() {
+            const qData = activeQuestions[currentQuestionIndex];
+            document.getElementById('question-counter').textContent = `שאלה ${currentQuestionIndex + 1} מתוך ${totalQuestionsLimit}`;
+            document.getElementById('progress-fill').style.width = `${((currentQuestionIndex) / totalQuestionsLimit) * 100}%`;
+            
+            document.getElementById('question-text').textContent = `${userName}, ${qData.q}`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            let indexedAnswers = qData.a.map((text, idx) => ({ 
+                text, 
+                isCorrect: idx === qData.correct,
+                img: qData.img ? qData.img[idx] : null
+            }));
+
+            indexedAnswers.sort(() => 0.5 - Math.random());
+
+            if (isChildMode && activeQuestions[currentQuestionIndex].img && indexedAnswers.length > 2) {
+                const correctItem = indexedAnswers.find(item => item.isCorrect);
+                const incorrectItem = indexedAnswers.find(item => !item.isCorrect);
+                indexedAnswers = [correctItem, incorrectItem].sort(() => 0.5 - Math.random());
+            }
+
+            currentOptions = indexedAnswers; // שמירה לטובת הפירוט בסוף
+
+            indexedAnswers.forEach((answerObj) => {
+                const btn = document.createElement('button');
+                btn.className = "option-card w-full text-center border-2 border-gray-100 rounded-2xl p-4 hover:border-amber-400 hover:bg-amber-50 flex flex-col items-center group shadow-sm bg-white";
+                
+                let imgHtml = "";
+                if (answerObj.img) {
+                    imgHtml = `<div class="illustration-container">${answerObj.img}</div>`;
+                }
+
+                btn.innerHTML = `
+                    ${imgHtml}
+                    <span class="text-xl font-bold text-gray-700">${answerObj.text}</span>
+                `;
+                btn.onclick = () => handleAnswer(answerObj.text, answerObj.isCorrect);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedText, isCorrect) {
+            const qData = activeQuestions[currentQuestionIndex];
+            userResponses.push({
+                question: qData.q,
+                selected: selectedText,
+                allOptions: [...currentOptions], // מעתיק את האפשרויות שהוצגו
+                isCorrect: isCorrect
+            });
+
+            if (isCorrect) score++;
+            currentQuestionIndex++;
+            if (currentQuestionIndex < totalQuestionsLimit) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        speakBtn.onclick = () => {
+            const text = document.getElementById('question-text').textContent;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.9; 
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        function showResults() {
+            document.getElementById('progress-fill').style.width = "100%";
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            const ratio = score / totalQuestionsLimit;
+            document.getElementById('result-emoji').textContent = ratio >= 0.8 ? "🏆" : (ratio >= 0.5 ? "🍷" : "📜");
+            document.getElementById('congrats-title').textContent = `כל הכבוד, ${userName}!`;
+            document.getElementById('final-score').textContent = `סיימת את החידון ברמת ${selectedAgeLabel}. ענית נכון על ${score} מתוך ${totalQuestionsLimit} שאלות.`;
+        }
+
+        reviewBtn.onclick = () => {
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.remove('hidden');
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+            
+            userResponses.forEach((res, index) => {
+                const item = document.createElement('div');
+                item.className = "review-item";
+                
+                let optionsHtml = res.allOptions.map(opt => {
+                    let classes = "review-option";
+                    let marker = "";
+                    
+                    if (opt.isCorrect) {
+                        classes += " correct-ans";
+                        marker = '<span class="text-green-600">✓</span>';
+                    }
+                    if (opt.text === res.selected && !opt.isCorrect) {
+                        classes += " wrong-choice";
+                        marker = '<span class="text-red-600">✗</span>';
+                    } else if (opt.text === res.selected && opt.isCorrect) {
+                        // כבר סומן כנכון, אולי נוסיף אינדיקציה שזה מה שהמשתמש בחר
+                        marker = '<span class="text-green-600 font-bold">✓ (הבחירה שלך)</span>';
+                    }
+
+                    return `<div class="${classes}"><span>${opt.text}</span> ${marker}</div>`;
+                }).join('');
+
+                item.innerHTML = `
+                    <p class="font-bold text-gray-800 mb-3 text-lg">${index + 1}. ${res.question}</p>
+                    <div class="flex flex-col gap-1">
+                        ${optionsHtml}
+                    </div>
+                    <p class="text-xs mt-3 ${res.isCorrect ? 'text-green-600' : 'text-red-500'} font-semibold italic">
+                        ${res.isCorrect ? 'כל הכבוד! צדקת בשאלה זו.' : 'לא נורא, בפעם הבאה תצליח!'}
+                    </p>
+                `;
+                list.appendChild(item);
+            });
+        };
+
+        closeReviewBtn.onclick = () => {
+            reviewScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        };
+    </script>
+</body>
+</html>
